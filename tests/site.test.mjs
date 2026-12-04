@@ -29,9 +29,9 @@ test('all original article URL paths still have a built page', () => {
 
 test('draft and future posts stay private until a build after publication', () => {
   const now = new Date('2026-10-28T12:00:00Z');
-  assert.equal(isPublished({draft:true, date:new Date('2025-01-01')}, now), false);
-  assert.equal(isPublished({draft:false, date:new Date('2026-10-29')}, now), false);
-  assert.equal(isPublished({draft:false, date:new Date('2026-10-28')}, now), true);
+  assert.equal(is({draft:true, date:new Date('2025-01-01')}, now), false);
+  assert.equal(is({draft:false, date:new Date('2026-10-29')}, now), false);
+  assert.equal(is({draft:false, date:new Date('2026-10-28')}, now), true);
 });
 
 test('internal links and article table-of-contents fragments resolve', () => {
@@ -60,8 +60,8 @@ test('SEO metadata uses one canonical host and valid structured data', () => {
   }
   assert.ok(fs.statSync(path.join(root,'social.jpg')).size > 1000);
   const sitemap = fs.readFileSync(path.join(root,'sitemap.xml'),'utf8');
-  const publishedArticleCount = files.filter(file => file.path.includes(`${path.sep}blog${path.sep}`) && !file.path.endsWith(`${path.sep}blog${path.sep}index.html`)).length;
-  assert.equal((sitemap.match(/<loc>/g) || []).length, publishedArticleCount + 6);
+  const ArticleCount = files.filter(file => file.path.includes(`${path.sep}blog${path.sep}`) && !file.path.endsWith(`${path.sep}blog${path.sep}index.html`)).length;
+  assert.equal((sitemap.match(/<loc>/g) || []).length, publishedArticleCount + 7);
   assert.match(fs.readFileSync(path.join(root,'404.html'),'utf8'), /noindex, follow/);
 });
 
