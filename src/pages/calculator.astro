@@ -68,10 +68,10 @@ import Layout from '../layouts/Layout.astro';
 <h3>Property you’re selling</h3>
 <p class="sub">Relinquished property. Totals if you’re selling more than one.</p>
 <label for="m-sale">Sale price</label><div class="in"><span>$</span><input id="m-sale" inputmode="decimal" value="1,000,000"></div>
-<label for="m-scost">Selling costs <span class="hint">Commissions, title, escrow, transfer taxes</span></label><div class="in"><span>$</span><input id="m-scost" inputmode="decimal" value="60,000"></div>
+<label for="m-scost">Selling costs <span class="hint">Commissions, title, escrow, recording, transfer taxes. Not prorations, deposits or repairs.</span></label><div class="in"><span>$</span><input id="m-scost" inputmode="decimal" value="60,000"></div>
 <label for="m-xcost">Exchange costs <span class="hint">Qualified intermediary fees</span></label><div class="in"><span>$</span><input id="m-xcost" inputmode="decimal" value="1,500"></div>
 <label for="m-oloan">Loan balance paid off at closing</label><div class="in"><span>$</span><input id="m-oloan" inputmode="decimal" value="300,000"></div>
-<label for="m-basis">Adjusted cost basis <span class="hint">Purchase price plus improvements, minus depreciation taken</span></label><div class="in"><span>$</span><input id="m-basis" inputmode="decimal" value="400,000"></div>
+<label for="m-basis">Adjusted tax basis <span class="hint">From your depreciation schedule or CPA: cost plus improvements, minus depreciation allowed or allowable. Bought through an earlier 1031? Use the carried-over basis.</span></label><div class="in"><span>$</span><input id="m-basis" inputmode="decimal" value="400,000"></div>
 <div class="calc"><span>Net cash from the sale</span><b id="m-net"></b></div>
 </div>
 
@@ -79,7 +79,7 @@ import Layout from '../layouts/Layout.astro';
 <h3>Property you’re buying</h3>
 <p class="sub">Replacement property. Totals if you’re buying more than one.</p>
 <label for="m-buy">Purchase price</label><div class="in"><span>$</span><input id="m-buy" inputmode="decimal" value="1,100,000"></div>
-<label for="m-bcost">Closing costs</label><div class="in"><span>$</span><input id="m-bcost" inputmode="decimal" value="15,000"></div>
+<label for="m-bcost">Qualifying purchase closing costs <span class="hint">Title, escrow, recording, broker fees. Not prorations, deposits, repairs or loan fees.</span></label><div class="in"><span>$</span><input id="m-bcost" inputmode="decimal" value="15,000"></div>
 <label for="m-nloan">New loan amount</label><div class="in"><span>$</span><input id="m-nloan" inputmode="decimal" value="400,000"></div>
 <label for="m-out">Cash taken out of the exchange</label><div class="in"><span>$</span><input id="m-out" inputmode="decimal" value="0"></div>
 <label for="m-rate">Estimated tax rate on the gain <span class="hint">Optional: federal, state and 3.8% NIIT combined</span></label><div class="in r"><span>%</span><input id="m-rate" inputmode="decimal" value="30"></div>
@@ -87,13 +87,13 @@ import Layout from '../layouts/Layout.astro';
 <p style="margin:0">It’s one blended rate covering every tax a sale can trigger:</p>
 <ul>
 <li><strong>Federal capital gains:</strong> 0%, 15% or 20%, depending on income.</li>
-<li><strong>Depreciation recapture:</strong> the part of the gain from depreciation taken is taxed at ordinary rates, up to 25%.</li>
-<li><strong>Net investment income tax:</strong> 3.8% for higher earners (income over $200,000 single or $250,000 joint).</li>
-<li><strong>State income tax:</strong> varies, from 0% to 13.3% in California.</li>
+<li><strong>Depreciation recapture:</strong> the part of the gain from depreciation on the building (unrecaptured §1250 gain) is taxed at ordinary rates, up to 25% federal. Components depreciated as personal property, for example through cost segregation, are recaptured at full ordinary rates and can be taxable even in an otherwise fully deferred exchange.</li>
+<li><strong>Net investment income tax:</strong> 3.8% of the lesser of your investment income or your modified AGI above $200,000 (single) or $250,000 (joint).</li>
+<li><strong>State income tax:</strong> varies, from 0% to 13.3% in California, which taxes gains at ordinary rates.</li>
 </ul>
 <p style="margin:0 0 4px">Rough guide for a high-income seller:</p>
 <table><tr><td>No state income tax (TX, FL, NV)</td><td>24–29%</td></tr><tr><td>Illinois</td><td>29–34%</td></tr><tr><td>California</td><td>37–42%</td></tr></table>
-<p style="margin:8px 0 0">The higher end applies when more of the gain comes from depreciation. Lower incomes pay less. Your CPA can give you your actual rate.</p>
+<p style="margin:8px 0 0">The higher end applies when more of the gain comes from depreciation. Lower incomes pay less, and the rate on gain taxed now can differ from the rate on gain deferred. Your CPA can give you your actual rate.</p>
 </div></details>
 <div class="calc"><span>Cash needed to close the purchase</span><b id="m-need"></b></div>
 </div>
@@ -101,8 +101,8 @@ import Layout from '../layouts/Layout.astro';
 
 <div class="res" aria-live="polite">
 <div class="taxrow" id="m-taxrow">
-<div class="m-hero"><small>Estimated taxes you defer with a 1031</small><strong id="m-tdef"></strong><p id="m-tnote"></p></div>
-<div class="due"><small>Estimated tax due now</small><strong id="m-tdue"></strong><p>From boot, if any</p></div>
+<div class="m-hero"><small>Estimated tax deferred at your assumed rate</small><strong id="m-tdef"></strong><p id="m-tnote"></p></div>
+<div class="due"><small>Estimated tax due now at your assumed rate</small><strong id="m-tdue"></strong><p>On taxable boot, if any</p></div>
 </div>
 <div class="tiles">
 <div class="tile"><small>Total gain on sale</small><strong id="m-gain"></strong></div>
@@ -125,7 +125,7 @@ import Layout from '../layouts/Layout.astro';
 </div>
 </div>
 
-<p class="fine">This calculator gives an estimate for education only and is not tax or legal advice. It assumes a forward exchange of investment or business real property that meets all 1031 requirements. Boot is taxable up to the amount of the gain, and part of it may be taxed as depreciation recapture. Deferred gain may become taxable when the replacement property is later sold. Confirm your numbers with your CPA or tax advisor.</p>
+<p class="fine">This calculator gives an estimate for education only and is not tax or legal advice. It assumes a forward exchange of investment or business real property that meets all 1031 requirements. Purchase closing costs should include only qualifying acquisition costs. Boot is taxable up to the amount of the gain, and part of it may be taxed as depreciation recapture. Tax figures apply one assumed rate and are not a calculation of your actual federal or state tax. Deferred gain may become taxable when the replacement property is later sold. Confirm your numbers with your CPA or tax advisor.</p>
 
 <script is:inline>
 (function(){
@@ -136,7 +136,7 @@ function usd(n){return (n<0?'−$':'$')+Math.round(Math.abs(n)).toLocaleString('
 function run(){
  var sale=v('m-sale'),sc=v('m-scost'),xc=v('m-xcost'),ol=v('m-oloan'),basis=v('m-basis');
  var buy=v('m-buy'),bc=v('m-bcost'),nl=v('m-nloan'),out=Math.max(0,v('m-out')),rate=Math.max(0,v('m-rate'));
- var realized=sale-sc-xc,gain=Math.max(0,realized-basis);
+ var realized=sale-sc-xc,gain=Math.max(0,realized-bc-basis);
  var net=realized-ol;
  var avail=Math.max(0,net-out);
  var need=buy+bc-nl;
@@ -156,19 +156,24 @@ function run(){
  $('m-taxrow').style.display=rate>0?'':'none';
  $('m-tdef').textContent=usd(deferred*rate/100);
  $('m-tdue').textContent=usd(taxable*rate/100);
- $('m-tnote').textContent='At a '+rate+'% blended tax rate on '+usd(deferred)+' of deferred gain';
- var rows=[['Sale price',usd(sale)],['Less selling and exchange costs',usd(-(sc+xc))],['Less adjusted basis',usd(-basis)],['Total gain',usd(gain),1],
+ $('m-tnote').textContent='Illustration at a '+rate+'% assumed rate on '+usd(deferred)+' of deferred gain. Not a calculation of your actual tax.';
+ var rows=[['Sale price',usd(sale)],['Less selling and exchange costs',usd(-(sc+xc))],['Less qualifying purchase costs',usd(-bc)],['Less adjusted tax basis',usd(-basis)],['Total gain',usd(gain),1],
   ['Cash taken out',usd(out)],['Unspent exchange cash',usd(leftover)],['Debt not replaced (mortgage boot)',usd(mortBoot)],['Total boot',usd(boot),1]];
  $('m-tbl').innerHTML=rows.map(function(r){return '<tr'+(r[2]?' class="t"':'')+'><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>'}).join('');
  var f=[];
  if(gain<=0)f.push(['ok','No gain at these numbers, so there’s no tax to defer.']);
- else if(boot===0)f.push(['ok','Fully deferred: every dollar of equity is reinvested and the debt is replaced.']);
- if(out>0)f.push(['warn','Cash taken out ('+usd(out)+') is taxable boot.']);
- if(leftover>0)f.push(['warn','The purchase doesn’t use all the exchange cash; '+usd(leftover)+' would be left over and taxable. Buy more property or borrow less.']);
- if(mortBoot>0)f.push(['warn','The new loan is '+usd(mortBoot)+' smaller than needed. Add that much cash or borrow more to avoid mortgage boot.']);
- if(added>0&&out===0&&mortBoot===0&&gain>0)f.push(['ok','You’re adding '+usd(added)+' of your own cash, which can offset a smaller loan.']);
- if(buy<realized&&gain>0)f.push(['warn','The purchase price is below the net sale price. To defer all tax, buy equal or greater value.']);
- f.push(['ok','Deadlines: identify replacements within 45 days and close within 180 days of the sale.']);
+ else if(boot===0){
+  f.push(['ok','Fully deferred: all the exchange cash is reinvested and the debt is replaced.']);
+  if(nl<ol&&added>0)f.push(['ok','Your new loan is '+usd(ol-nl)+' smaller than the old one, but the '+usd(added)+' of your own cash you’re adding makes up for it.']);
+ } else {
+  var parts=[];if(cashBoot>0)parts.push(usd(cashBoot)+' in cash');if(mortBoot>0)parts.push(usd(mortBoot)+' in debt relief');
+  f.push(['warn','You’d receive '+usd(boot)+' of boot ('+parts.join(' and ')+'). '+(taxable<boot?usd(taxable)+' of it is taxable now, because taxable boot is limited to your '+usd(gain)+' gain.':'All of it is taxable now.')]);
+  if(out>0)f.push(['warn','The '+usd(out)+' you take out of the exchange is cash boot.']);
+  if(leftover>0)f.push(['warn',usd(leftover)+' of exchange cash isn’t used by the purchase. To put it to work, buy more property or borrow less.']);
+  if(mortBoot>0)f.push(['warn','Your debt drops by '+usd(mortBoot)+' more than the cash you’re adding. To cover it, add that much of your own cash, or buy a higher-priced property with a larger loan.']);
+  f.push(['warn','To defer everything: buy at least '+usd(realized)+' (the net sale price), reinvest all '+usd(net)+' of exchange cash, and replace the '+usd(ol)+' loan with new debt or your own cash.']);
+ }
+ f.push(['ok','Deadlines: identify replacements within 45 days. Close by day 180 or the due date of your tax return for the year of sale, whichever comes first. Selling late in the year? File an extension to keep the full 180 days.']);
  $('m-flags').innerHTML=f.map(function(x){return '<p class="'+x[0]+'">'+x[1]+'</p>'}).join('');
 }
 root.addEventListener('input',run);
