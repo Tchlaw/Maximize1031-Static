@@ -161,6 +161,7 @@ function run(){
   ['Cash taken out',usd(out)],['Unspent exchange cash',usd(leftover)],['Debt not replaced (mortgage boot)',usd(mortBoot)],['Total boot',usd(boot),1]];
  $('m-tbl').innerHTML=rows.map(function(r){return '<tr'+(r[2]?' class="t"':'')+'><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>'}).join('');
  var f=[];
+ function sim(B,L){var nd=B+bc-L,lo=Math.max(0,avail-Math.max(0,nd)),ad=Math.max(0,nd-avail),cb=out+lo,mb=Math.max(0,ol-L-ad);return {tax:Math.min(gain,cb+mb),added:ad}}
  if(gain<=0)f.push(['ok','No gain at these numbers, so there’s no tax to defer.']);
  else if(boot===0){
   f.push(['ok','Fully deferred: all the exchange cash is reinvested and the debt is replaced.']);
@@ -168,10 +169,20 @@ function run(){
  } else {
   var parts=[];if(cashBoot>0)parts.push(usd(cashBoot)+' in cash');if(mortBoot>0)parts.push(usd(mortBoot)+' in debt relief');
   f.push(['warn','You’d receive '+usd(boot)+' of boot ('+parts.join(' and ')+'). '+(taxable<boot?usd(taxable)+' of it is taxable now, because taxable boot is limited to your '+usd(gain)+' gain.':'All of it is taxable now.')]);
-  if(out>0)f.push(['warn','The '+usd(out)+' you take out of the exchange is cash boot.']);
-  if(leftover>0)f.push(['warn',usd(leftover)+' of exchange cash isn’t used by the purchase. To put it to work, buy more property or borrow less.']);
-  if(mortBoot>0)f.push(['warn','Your debt drops by '+usd(mortBoot)+' more than the cash you’re adding. To cover it, add that much of your own cash, or buy a higher-priced property with a larger loan.']);
-  f.push(['warn','To defer everything: buy at least '+usd(realized)+' (the net sale price), reinvest all '+usd(net)+' of exchange cash, and replace the '+usd(ol)+' loan with new debt or your own cash.']);
+  if(out>0)f.push(['warn','The '+usd(out)+' you take out of the exchange is cash boot. Leaving it in the exchange is the only way to avoid that part.']);
+  var T=Math.max(buy,realized-bc),L=nl;
+  if(T+bc-L<avail)L=T+bc-avail;
+  if(L<0){L=0;T=avail-bc}
+  var r=sim(T,L);
+  if(r.tax<taxable){
+   var how=[];
+   if(T!==buy)how.push('buying for '+usd(T));
+   if(L!==nl)how.push((T!==buy?'with ':'borrowing ')+usd(L)+(T!==buy?' of debt':'')+' instead of '+usd(nl));
+   else if(T!==buy)how.push(nl>0?', with the same '+usd(nl)+' loan and closing costs,':', with no loan,');
+   var msg='At this purchase price, '+usd(taxable)+' of your gain would be taxable. '+how.join(' ').replace(/ ,/g,',').replace(/^./,function(c){return c.toUpperCase()})+' and investing all '+usd(avail)+' of exchange cash would bring the estimated taxable gain to '+usd(r.tax)+'.';
+   if(r.added>0)msg+=' You would add '+usd(r.added)+' of your own cash at closing.';
+   f.push(['warn',msg]);
+  }
  }
  f.push(['ok','Deadlines: identify replacements within 45 days. Close by day 180 or the due date of your tax return for the year of sale, whichever comes first. Selling late in the year? File an extension to keep the full 180 days.']);
  $('m-flags').innerHTML=f.map(function(x){return '<p class="'+x[0]+'">'+x[1]+'</p>'}).join('');
